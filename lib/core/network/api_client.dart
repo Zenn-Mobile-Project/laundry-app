@@ -48,7 +48,7 @@ class ApiClient {
       QueuedInterceptorsWrapper(
         onError: (e, handler) async {
           final request = e.requestOptions;
-          final isAuthCall = request.path.contains('/auth/');
+          final isAuthCall = request.path.endsWith('/auth/refresh');
           final alreadyRetried = request.extra['retried'] == true;
           if (e.response?.statusCode != 401 ||
               isAuthCall ||

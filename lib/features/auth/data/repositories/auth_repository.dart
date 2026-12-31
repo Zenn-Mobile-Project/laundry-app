@@ -46,7 +46,11 @@ class AuthRepository {
   }
 
   Future<Map<String, dynamic>> fetchMe() async {
-    final data = await _client.get('/auth/me');
+    final userId = AuthSession.userId;
+    if (userId == null) {
+      throw ApiException('Not logged in');
+    }
+    final data = await _client.get('/auth/$userId');
     final user = (data['user'] as Map<String, dynamic>?) ?? {};
     AuthSession.updateUser(user);
     return user;

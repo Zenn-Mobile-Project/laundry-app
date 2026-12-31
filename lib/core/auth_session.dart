@@ -5,6 +5,7 @@ class AuthSession {
 
   static String? accessToken;
   static String? refreshToken;
+  static String? userId;
   static String? userName;
   static String? userPhone;
   static String? userEmail;
@@ -22,6 +23,7 @@ class AuthSession {
   }
 
   static void updateUser(Map<String, dynamic> user) {
+    userId = (user['id'] as String?) ?? userId;
     userName = (user['name'] as String?) ?? userName;
     userPhone = (user['phone'] as String?) ?? userPhone;
     userEmail = (user['email'] as String?) ?? userEmail;
@@ -30,6 +32,7 @@ class AuthSession {
   static void clear() {
     accessToken = null;
     refreshToken = null;
+    userId = null;
     userName = null;
     userPhone = null;
     userEmail = null;
