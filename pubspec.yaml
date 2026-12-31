@@ -1,0 +1,44 @@
+name: laundry_on_demand
+description: "Laundry On Demand - fresh clothes, more time. Customer app."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # flutter_riverpod/go_router removed for this build: the UI uses Navigator
+  # + StatefulWidget, and riverpod 2.6 pulls `jni` which forces an NDK 28.2
+  # download. Re-add pinned (flutter_riverpod: 2.5.1) when wiring state/routing.
+  dio: ^5.7.0
+  intl: ^0.19.0
+  # NOTE: shared_preferences / firebase_* / google_sign_in / google_maps_flutter
+  # removed for this build: every Android plugin pins Flutter's NDK 28.2
+  # (ndkVersion = flutter.ndkVersion), which downloads over this slow network.
+  # The UI uses none of them yet (demo actions). Re-add + `flutter pub get`
+  # after installing NDK 28.2 (`sdkmanager "ndk;28.2.13676358"`).
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto-regular.ttf
+        - asset: assets/fonts/roboto-bold.ttf
+          weight: 700
+        - asset: assets/fonts/roboto-medium.ttf
+          weight: 500
+        - asset: assets/fonts/roboto-italic.ttf
+          style: italic
