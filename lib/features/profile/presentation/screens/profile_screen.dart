@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/auth_session.dart';
-import '../../../../core/network/api_client.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/laundry_illustration.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
@@ -31,7 +31,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _refreshProfile() async {
     if (!AuthSession.isLoggedIn) return;
     try {
-      final user = await ApiClient.instance.fetchMe();
+      final user = await AuthRepository.instance.fetchMe();
       if (!mounted) return;
       setState(() {
         _displayName = (user['name'] as String?) ?? _displayName;
@@ -197,7 +197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 52,
             child: ElevatedButton.icon(
               onPressed: () async {
-                await ApiClient.instance.logout();
+                await AuthRepository.instance.logout();
                 if (!context.mounted) return;
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => const LoginScreen()),

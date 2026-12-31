@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/network/api_client.dart';
+import '../../../orders/data/repositories/orders_repository.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/service_image.dart';
 import '../../../main/presentation/screens/main_shell.dart';
 import '../../../support/presentation/screens/help_support_screen.dart';
-import '../../data/models/booking_data.dart';
+import '../../../booking/data/models/booking_data.dart';
 
 /// Step 4 - Payment Method: Cash on Delivery / Card / Mobile Wallet
 class PaymentMethodScreen extends StatefulWidget {
@@ -154,7 +154,7 @@ class _PaymentMethodScreenState extends State<PaymentMethodScreen> {
     setState(() => _paying = true);
     String? orderCode;
     try {
-      final order = await ApiClient.instance.createOrder(
+      final order = await OrdersRepository.instance.createOrder(
         booking: widget.booking,
         paymentMethod: _methods[_selected].$2,
         promoCode: widget.discount > 0 ? 'WELCOME' : null,

@@ -4,7 +4,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/laundry_logo.dart';
 import '../../../../core/network/api_client.dart';
-import '../../../../core/widgets/phone_field.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../widgets/phone_field.dart';
 import 'otp_screen.dart';
 
 /// Sign up (not in the original mockups — added so account creation works
@@ -61,7 +62,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     setState(() => _busy = true);
     try {
-      await ApiClient.instance.register(
+      await AuthRepository.instance.register(
         name: name,
         phone: '+20$phone',
         email: email,

@@ -5,7 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/service_image.dart';
 import '../../../booking/data/models/booking_data.dart';
-import '../../../booking/presentation/screens/payment_method_screen.dart';
+import '../../../payments/presentation/screens/payment_method_screen.dart';
 import '../../../support/presentation/screens/help_support_screen.dart';
 
 /// Step 3 - Order Summary + Confirm Order

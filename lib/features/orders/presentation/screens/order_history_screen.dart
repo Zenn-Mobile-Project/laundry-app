@@ -1,38 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/auth_session.dart';
-import '../../../../core/network/api_client.dart';
+import '../../data/repositories/orders_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/service_image.dart';
-import '../../../services/data/models/service_model.dart';
+import '../../data/models/order_model.dart';
 import '../../../services/presentation/screens/services_screen.dart';
 import '../../../tracking/presentation/screens/track_order_screen.dart';
 import 'order_details_screen.dart';
-
-class _Order {
-  const _Order({
-    required this.id,
-    required this.status,
-    required this.dateTime,
-    required this.amount,
-    required this.service,
-    this.trackingStep = 2,
-  });
-
-  final String id;
-  final String status; // Delivered | In Progress | Completed | Cancelled
-  final String dateTime;
-  final double amount;
-  final LaundryService service;
-  final int trackingStep;
-}
-
-final _mockOrders = [
-  _Order(id: '#LW24873', status: 'Delivered', dateTime: 'Mar 12, 2029 • 2:00 PM', amount: 15.50, service: laundryServices[0], trackingStep: 5),
-  _Order(id: '#LW24872', status: 'In Progress', dateTime: 'Mar 10, 2029 • 11:00 AM', amount: 12.00, service: laundryServices[1], trackingStep: 2),
-  _Order(id: '#LW24871', status: 'Completed', dateTime: 'Mar 7, 2029 • 1:30 PM', amount: 18.75, service: laundryServices[0], trackingStep: 5),
-];
 
 /// Step 5 - Order History: All / Active / Completed / Cancelled tabs
 class OrderHistoryScreen extends StatefulWidget {
@@ -44,7 +19,7 @@ class OrderHistoryScreen extends StatefulWidget {
 
 class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   int _tab = 0;
-  List<_Order> _orders = _mockOrders;
+  List<LaundryOrder> _orders = sampleOrders;
 
   @override
   void initState() {
@@ -55,34 +30,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   Future<void> _loadOrders() async {
     if (!AuthSession.isLoggedIn) return;
     try {
-      final fetched = await ApiClient.instance.fetchOrders();
+      final fetched = await OrdersRepository.instance.fetchOrders();
       if (!mounted || fetched.isEmpty) return;
-      setState(() => _orders = fetched.map(_fromApi).toList());
+      setState(() => _orders = fetched);
     } catch (_) {
       // Offline / logged out: keep the bundled sample orders.
     }
   }
 
-  static _Order _fromApi(Map<String, dynamic> json) {
-    final serviceName = json['serviceName'] as String? ?? '';
-    final matches =
-        laundryServices.where((s) => s.name == serviceName).toList();
-    final service = matches.isNotEmpty ? matches.first : laundryServices[1];
-    final pickup = DateTime.tryParse(json['pickupDate'] as String? ?? '');
-    return _Order(
-      id: '#${json['code'] ?? json['id'] ?? ''}',
-      status: json['status'] as String? ?? 'In Progress',
-      dateTime: pickup != null
-          ? DateFormat('MMM d, yyyy • h:mm a').format(pickup)
-          : '',
-      amount: (json['total'] as num?)?.toDouble() ?? 0,
-      service: service,
-      trackingStep: (json['trackingStep'] as num?)?.toInt() ?? 2,
-    );
-  }
   static const _tabs = ['All', 'Active', 'Completed', 'Cancelled'];
 
-  List<_Order> get _filtered {
+  List<LaundryOrder> get _filtered {
     switch (_tab) {
       case 1:
         return _orders.where((o) => o.status == 'In Progress').toList();
@@ -160,7 +118,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     );
   }
 
-  Widget _orderCard(_Order order) {
+  Widget _orderCard(LaundryOrder order) {
     final isActive = order.status == 'In Progress';
     final buttonLabel = isActive
         ? 'Track Order'
@@ -232,7 +190,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     );
   }
 
-  void _openOrder(_Order order) {
+  void _openOrder(LaundryOrder order) {
     if (order.status == 'In Progress') {
       Navigator.of(context).push(
         MaterialPageRoute(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_theme.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Egyptian phone field as in the mockups: flag +20 prefix, digits only.
 /// Returns the national number (10-11 digits, optional leading 20 stripped)

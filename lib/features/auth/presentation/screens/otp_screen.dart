@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/auth_session.dart';
 import '../../../../core/network/api_client.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../main/presentation/screens/main_shell.dart';
 
@@ -56,7 +57,7 @@ class _OtpScreenState extends State<OtpScreen> {
       _error = null;
     });
     try {
-      await ApiClient.instance.verifyOtp(widget.phone, code);
+      await AuthRepository.instance.verifyOtp(widget.phone, code);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.isNetworkError) {

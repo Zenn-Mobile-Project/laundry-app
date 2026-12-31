@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/service_image.dart';
-import 'login_screen.dart';
+import '../../../auth/presentation/screens/login_screen.dart';
 
 /// Step 1 - Onboarding: "Laundry Day, Made Easy." + Next / Skip
 class OnboardingScreen extends StatelessWidget {

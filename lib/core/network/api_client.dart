@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../auth_session.dart';
 import '../constants/app_constants.dart';
-import '../../features/booking/data/models/booking_data.dart';
-import '../../features/services/data/models/service_model.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, {this.isNetworkError = false});
@@ -15,7 +13,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Thin Dio client for the loundry-api backend.
+/// Thin Dio client for the laundry-api backend.
 /// Screens catch [ApiException]; `isNetworkError` distinguishes
 /// "server unreachable" (fall back to local demo behaviour) from
 /// real API rejections (show the server message).
@@ -107,99 +105,9 @@ class ApiClient {
     }
   }
 
-  void _saveSession(Map<String, dynamic> data) {
-    final access = data['accessToken'] as String?;
-    final refresh = data['refreshToken'] as String?;
-    if (access != null && refresh != null) {
-      AuthSession.saveLogin(
-        access: access,
-        refresh: refresh,
-        user: data['user'] as Map<String, dynamic>?,
-      );
-    }
-  }
 
-  Future<void> requestOtp(String phone) async {
-    await _run(_dio.post('/auth/phone/request-otp', data: {'phone': phone}));
-  }
+  Future<Map<String, dynamic>> get(String path) => _run(_dio.get(path));
 
-  Future<Map<String, dynamic>> verifyOtp(String phone, String code) async {
-    final data = await _run(
-      _dio.post('/auth/phone/verify', data: {'phone': phone, 'code': code}),
-    );
-    _saveSession(data);
-    return (data['user'] as Map<String, dynamic>?) ?? {};
-  }
-
-  Future<Map<String, dynamic>> register({
-    required String name,
-    required String phone,
-    required String email,
-    required String password,
-  }) async {
-    final data = await _run(
-      _dio.post('/auth/register', data: {
-        'name': name,
-        'phone': phone,
-        'email': email,
-        'password': password,
-      }),
-    );
-    _saveSession(data);
-    return (data['user'] as Map<String, dynamic>?) ?? {};
-  }
-
-  Future<Map<String, dynamic>> fetchMe() async {
-    final data = await _run(_dio.get('/auth/me'));
-    final user = (data['user'] as Map<String, dynamic>?) ?? {};
-    AuthSession.updateUser(user);
-    return user;
-  }
-
-  Future<void> logout() async {
-    try {
-      await _dio.post('/auth/logout');
-    } catch (_) {
-      // Best effort — clear local session regardless.
-    }
-    AuthSession.clear();
-  }
-
-  Future<List<LaundryService>> fetchServices() async {
-    final data = await _run(_dio.get('/services'));
-    final list = (data['services'] as List?) ?? const [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(LaundryService.fromApi)
-        .toList();
-  }
-
-  Future<Map<String, dynamic>> createOrder({
-    required BookingData booking,
-    required String paymentMethod,
-    String? promoCode,
-  }) async {
-    final data = await _run(
-      _dio.post('/orders', data: {
-        'serviceName': booking.service.name,
-        'quantity': booking.quantity,
-        'pickupDate': booking.date.toIso8601String(),
-        'pickupTimeSlot': booking.timeSlot,
-        'pickupAddress': booking.pickupAddress,
-        'buildingNumber': booking.buildingNumber,
-        'floorApartment': booking.floorApartment,
-        'instructions': booking.deliveryInstructions,
-        'expressPickup': booking.expressPickup,
-        'paymentMethod': paymentMethod,
-        if (promoCode != null) 'promoCode': promoCode,
-      }),
-    );
-    return (data['order'] as Map<String, dynamic>?) ?? {};
-  }
-
-  Future<List<Map<String, dynamic>>> fetchOrders() async {
-    final data = await _run(_dio.get('/orders'));
-    final list = (data['orders'] as List?) ?? const [];
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
+  Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? data}) =>
+      _run(_dio.post(path, data: data));
 }

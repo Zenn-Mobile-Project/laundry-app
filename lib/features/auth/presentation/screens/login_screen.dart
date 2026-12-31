@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/laundry_logo.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/widgets/phone_field.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../widgets/phone_field.dart';
 import '../../../main/presentation/screens/main_shell.dart';
 import 'otp_screen.dart';
 import 'sign_up_screen.dart';
@@ -44,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _busy = true);
     try {
-      await ApiClient.instance.requestOtp('+20$national');
+      await AuthRepository.instance.requestOtp('+20$national');
     } catch (_) {
       // Server unreachable (e.g. demo on phone without backend):
       // still show the OTP screen, which falls back to the demo code.
